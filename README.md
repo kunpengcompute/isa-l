@@ -1,5 +1,7 @@
 # README
 
+本文介绍ISA-L提供的存储加速功能，并说明面向鲲鹏服务器的CRC32C与纠删码优化方案、适用配比及兼容性注意事项。
+
 ## 项目介绍
 
 ISA-L（Intelligent Storage Acceleration Library）是一组针对存储应用程序优化的底层函数集合。ISA-L 包括：
@@ -112,4 +114,4 @@ ISA-L的编译安装请参见《[安装指南](docs/zh/installation_guide.md)》
 
 ## 贡献声明
 
-欢迎大家为社区做贡献，如果使用过程中有任何问题/建议，或者需要反馈特性需求和bug报告，可以提交[Issues](https://gitcode.com/boostkit/community/blob/master/docs/contributor/issue-submit.md)联系我们，具体贡献方法可参考[这里](https://gitcode.com/boostkit/community/blob/master/docs/contributor/contributing.md)。同时也欢迎大家在[讨论专区](https://gitcode.com/boostkit/community/discussions)展开讨论交流。感谢您的支持。
+欢迎大家为社区做贡献。如果使用过程中有任何问题或建议，或者需要反馈特性需求和bug报告，可以提交[Issues](https://gitcode.com/boostkit/community/blob/master/docs/contributor/issue-submit.md)联系我们。具体贡献方法请参见[贡献指南](https://gitcode.com/boostkit/community/blob/master/docs/contributor/contributing.md)。同时也欢迎大家在[讨论专区](https://gitcode.com/boostkit/community/discussions)展开讨论交流。感谢您的支持。
