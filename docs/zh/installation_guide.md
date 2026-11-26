@@ -38,25 +38,25 @@ make -j
 make install
 ```
 
-### 关于 `--enable-crc32c-dispatcher` 配置的说明
+### 关于`--enable-crc32c-dispatcher`配置的说明
 
-- 使用 `--enable-crc32c-dispatcher=cache_hit` 可启用对缓存命中友好的 CRC32C 计算。
-- 使用 `--enable-crc32c-dispatcher=cache_miss` 可启用对缓存未全命中友好的 CRC32C 计算。
-- 默认为缓存未全命中友好的 CRC32C 计算。
+- 使用`--enable-crc32c-dispatcher=cache_hit`可启用对缓存命中友好的CRC32C计算。
+- 使用`--enable-crc32c-dispatcher=cache_miss`可启用对缓存未全命中友好的CRC32C计算。
+- 默认为缓存未全命中友好的CRC32C计算。
 
-### 关于 `--enable-ring-protocol` 配置的说明
+### 关于`--enable-ring-protocol`配置的说明
 
-- 使用 `--enable-ring-protocol` 可启用环域优化算法，支持 `10+1`、`4+2`、`8+3` 三种数据块与校验块配比；其他配比沿用原有优化路径。
+- 使用`--enable-ring-protocol`可启用环域优化算法，支持`10+1`、`4+2`、`8+3`三种数据块与校验块配比；其他配比沿用原有优化路径。
 - 环域算法与原生算法的编解码矩阵不同。编码和解码时需使用配套算法，原生算法生成的校验块无法使用环域算法进行数据恢复。
 
-### 关于 `CFLAGS` 配置的说明
+### 关于`CFLAGS`配置的说明
 
-上述编译示例使用鲲鹏 920 新型号处理器的配置。请根据目标处理器选择相应的编译选项：
+上述编译示例使用鲲鹏920新型号处理器的配置。请根据目标处理器选择相应的编译选项：
 
 | 目标处理器 | 编译选项 |
 | ---------- | -------- |
-| 鲲鹏 920 新型号处理器 | `CFLAGS="-g -O3 -march=armv8.2-a+sha3"` |
-| 鲲鹏 950 处理器 | `CFLAGS="-g -O3 -march=armv9-a+sve2"` |
+| 鲲鹏920新型号处理器 | `CFLAGS="-g -O3 -march=armv8.2-a+sha3"` |
+| 鲲鹏950处理器 | `CFLAGS="-g -O3 -march=armv9-a+sve2"` |
 
 ## 修订记录
 
