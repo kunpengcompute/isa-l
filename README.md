@@ -2,6 +2,11 @@
 
 本文介绍ISA-L提供的存储加速功能，并说明面向鲲鹏服务器的CRC32C与纠删码优化方案、适用配比及兼容性注意事项。
 
+## 最新消息
+
+- \[2026.12.30\]（计划发布）：新增纠删码环域优化，支持`10+1`、`4+2`和`8+3`配比，并更新适用于ISA-L 2.31.1的ARM优化补丁。
+- \[2026.06.30\]：首次发布面向鲲鹏920新型号和鲲鹏950处理器的ISA-L优化版本。
+
 ## 项目介绍
 
 ISA-L（Intelligent Storage Acceleration Library）是一组针对存储应用程序优化的底层函数集合。ISA-L包括：
@@ -78,17 +83,13 @@ ISA-L（Intelligent Storage Acceleration Library）是一组针对存储应用�
 └── README.md                               # 介绍文档
 ```
 
-## 用户指南
+## 学习文档清单
 
-关于ISA-L CRC及纠删码的性能测试详细步骤请参见《[用户指南](docs/zh/user_guide.md)》。
-
-## 版本说明
-
-关于ISA-L的版本更新情况请参见《[版本说明书](docs/zh/release_notes.md)》。
-
-## 安装指南
-
-ISA-L的编译安装请参见《[安装指南](docs/zh/installation_guide.md)》，完成ISA-L的编译安装。
+| 资源名称 | 资源简介 |
+| -------- | -------- |
+| [版本说明书](docs/zh/release_notes.md) | 介绍版本更新和软硬件配套要求。 |
+| [安装指南](docs/zh/installation_guide.md) | 介绍源码获取、补丁应用、编译选项和安装步骤。 |
+| [用户指南](docs/zh/user_guide.md) | 介绍CRC32C和纠删码的性能测试步骤。 |
 
 ## 免责声明
 
