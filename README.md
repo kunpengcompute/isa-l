@@ -83,9 +83,9 @@ ISA-L（Intelligent Storage Acceleration Library）是一组针对存储应用�
 └── README.md                               # 介绍文档
 ```
 
-## 学习文档清单
+## 学习文档
 
-| 资源名称 | 资源简介 |
+| 学习文档名称 | 学习文档简介 |
 | -------- | -------- |
 | [版本说明书](docs/zh/release_notes.md) | 介绍版本更新和软硬件配套要求。 |
 | [安装指南](docs/zh/installation_guide.md) | 介绍源码获取、补丁应用、编译选项和安装步骤。 |
