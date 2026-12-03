@@ -170,7 +170,7 @@ recover_data_single_fused(unsigned char *output, unsigned char **shards, int mis
                 SIMD_STORE_R0(output + offset + 7 * SIMD_ITERATION_SIZE, acc7);
         }
 
-        for (; offset < length; offset += SIMD_ITERATION_SIZE) {
+        for (; offset + SIMD_ITERATION_SIZE <= length; offset += SIMD_ITERATION_SIZE) {
                 SIMD_TYPE v0 = SIMD_LOAD_R0(s[0] + offset);
                 SIMD_TYPE v1 = SIMD_LOAD_R0(s[1] + offset);
                 SIMD_TYPE v2 = SIMD_LOAD_R0(s[2] + offset);
@@ -184,6 +184,13 @@ recover_data_single_fused(unsigned char *output, unsigned char **shards, int mis
 
                 SIMD_STORE_R0(output + offset,
                               xor_ten_vectors(v0, v1, v2, v3, v4, v5, v6, v7, v8, v9));
+        }
+        /* Fewer than one vector remains: touch only valid shard bytes. */
+        for (; offset < length; ++offset) {
+                unsigned char value = 0;
+                for (int source = 0; source < 10; ++source)
+                        value ^= s[source][offset];
+                output[offset] = value;
         }
 }
 
@@ -753,7 +760,7 @@ ring10_xor_kernel(node_size, data, coding[0]);
                 SIMD_STORE_R0(p0 + offset + 7 * SIMD_ITERATION_SIZE, acc7);
         }
 
-        for (; offset < length; offset += SIMD_ITERATION_SIZE) {
+        for (; offset + SIMD_ITERATION_SIZE <= length; offset += SIMD_ITERATION_SIZE) {
                 SIMD_TYPE v0 = SIMD_LOAD_R0(d0 + offset);
                 SIMD_TYPE v1 = SIMD_LOAD_R0(d1 + offset);
                 SIMD_TYPE v2 = SIMD_LOAD_R0(d2 + offset);
@@ -767,5 +774,9 @@ ring10_xor_kernel(node_size, data, coding[0]);
 
                 SIMD_STORE_R0(p0 + offset, xor_ten_vectors(v0, v1, v2, v3, v4, v5, v6, v7, v8, v9));
         }
+        /* Keep short blocks and the final partial vector inside the buffer. */
+        for (; offset < length; ++offset)
+                p0[offset] = d0[offset] ^ d1[offset] ^ d2[offset] ^ d3[offset] ^ d4[offset] ^
+                             d5[offset] ^ d6[offset] ^ d7[offset] ^ d8[offset] ^ d9[offset];
 #endif
 }
