@@ -198,6 +198,8 @@ void
 ring_10_1_decode_data(int len, int m, int k, int node_size, unsigned char **buffs,
                       unsigned char *src_err_list, int nerrs, unsigned char **temp_buffs)
 {
+        if (node_size <= 0)
+                return;
         recover_data_single_fused(temp_buffs[0], buffs, src_err_list[0], node_size);
 }
 
@@ -205,8 +207,6 @@ static inline __attribute__((always_inline)) void
 ring10_xor_kernel(int node_size, unsigned char *const *sources,
                   unsigned char *output)
 {
-        if (node_size <= 0)
-                return;
         const unsigned char *d0 = sources[0];
         const unsigned char *d1 = sources[1];
         const unsigned char *d2 = sources[2];
@@ -414,6 +414,8 @@ void
 ring_10_1_encode_data(int len, int k, int rows, int node_size, unsigned char **data,
                       unsigned char **coding)
 {
+        if (node_size <= 0)
+                return;
 #if defined(__ARM_FEATURE_SVE) 
 ring10_xor_kernel(node_size, data, coding[0]);
 #else

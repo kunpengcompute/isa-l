@@ -899,6 +899,8 @@ static inline void ring_encode_tail(const unsigned char *d[4][4],
 void ring_4_2_encode_data(int k, int node_size, unsigned char **data,
                      unsigned char **coding)
 {
+    if (node_size <= 0)
+        return;
     const size_t slot_stride = (size_t)node_size < RING_SIMD_BATCH_BYTES
                                    ? (size_t)node_size / RING_DATA_SLOTS
                                    : SIMD_ITERATION_SIZE;
@@ -1048,6 +1050,8 @@ void ring_4_2_encode_data(int k, int node_size, unsigned char **data,
 void ring_4_2_decode_data(int node_size, unsigned char **buffs,
                      unsigned char *src_err_list, int nerrs, unsigned char **temp_buffs)
 {
+    if (node_size <= 0)
+        return;
     int a[2];
     a[0]=0;
     a[1]=1;

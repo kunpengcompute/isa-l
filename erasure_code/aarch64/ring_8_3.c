@@ -16547,6 +16547,8 @@ ring_8_3_encode_data(int len, int k, int rows, int node_size, unsigned char **da
 {
         if (node_size < 0 || node_size % 4 != 0)
                 abort();
+        if (node_size == 0)
+                return;
         const unsigned char *d0 = data[0];
         const unsigned char *d1 = data[1];
         const unsigned char *d2 = data[2];

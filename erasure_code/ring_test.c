@@ -435,6 +435,14 @@ main(void)
         test_protocol_tables();
 #endif
 #if TEST_ARM_RING
+        for (int node_size = -1; node_size <= 0; ++node_size) {
+                ring_encode_data(64, 4, 2, node_size, NULL, NULL);
+                ring_decode_data(64, 6, 4, node_size, NULL, NULL, 1, NULL);
+                ring_encode_data(64, 10, 1, node_size, NULL, NULL);
+                ring_decode_data(64, 11, 10, node_size, NULL, NULL, 1, NULL);
+        }
+        ring_encode_data(64, 8, 3, 0, NULL, NULL);
+        ring_decode_data(64, 11, 8, 0, NULL, NULL, 1, NULL);
         CHECK(ring_algorithm_encode(64, 6, 2, NULL, NULL) == -1);
         CHECK(ring_algorithm_decode(64, 6, 2, NULL, NULL, 1, NULL) == -1);
         const int ks[] = { 4, 8, 10 }, ps[] = { 2, 3, 1 };
