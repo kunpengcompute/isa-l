@@ -20,9 +20,9 @@ git clone -b dev-isal-2.31-for-arm https://gitcode.com/boostkit/isa-l.git
 - 或者从GitHub下载源码后合入优化补丁：
 
 ```bash
-git clone -b v2.31 https://github.com/boostkit/isa-l.git
+git clone -b v2.31.1 https://github.com/intel/isa-l.git
 cd isa-l
-wget https://gitcode.com/boostkit/isa-l/blob/master/arm-for-ec-crc32c-optimization.patch
+wget https://api.gitcode.com/api/v5/repos/boostkit/isa-l/raw/arm-for-ec-crc32c-optimization.patch?ref=master -O arm-for-ec-crc32c-optimization.patch
 patch -p1 < arm-for-ec-crc32c-optimization.patch
 ```
 
