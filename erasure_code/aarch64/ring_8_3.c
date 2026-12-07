@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include "erasure_code.h"
 #include "simd_opt.h"
 #include "test.h"
@@ -16454,8 +16455,8 @@ recover_data_triple_fused(unsigned char *out0, unsigned char *out1, unsigned cha
         }
 }
 
-void
-ring_8_3_decode_data(int len, int m, int k, int node_size, unsigned char **buffs,
+static void
+ring_8_3_decode_full(int len, int m, int k, int node_size, unsigned char **buffs,
                      unsigned char *src_err_list, int nerrs, unsigned char **temp_buffs)
 {
         int a[3] = { 0, 1, 2 };
@@ -16494,9 +16495,60 @@ ring_8_3_decode_data(int len, int m, int k, int node_size, unsigned char **buffs
 }
 
 void
+ring_8_3_decode_data(int len, int m, int k, int node_size, unsigned char **buffs,
+                     unsigned char *src_err_list, int nerrs, unsigned char **temp_buffs)
+{
+        const size_t batch = RING_8_3_SIMD_BATCH_BYTES;
+        unsigned char errors[3];
+        if (node_size < 0 || node_size % 4 != 0 || nerrs < 1 || nerrs > 3)
+                abort();
+        if (node_size == 0)
+                return;
+        const size_t full = (size_t) node_size / batch * batch;
+        const size_t slot_bytes = ((size_t) node_size - full) / 4;
+        /* The full kernels sort their error list. Each invocation must start
+         * with caller order so output pointers retain the same meaning. */
+        if (full != 0) {
+                memcpy(errors, src_err_list, (size_t) nerrs);
+                ring_8_3_decode_full(len, m, k, (int) full, buffs, errors, nerrs, temp_buffs);
+        }
+        if (slot_bytes == 0)
+                return;
+
+        unsigned char *storage = calloc(14, batch);
+        unsigned char *shards[11], *outputs[3];
+        if (storage == NULL)
+                abort();
+        for (int s = 0; s < 11; s++) {
+                int missing = 0;
+                shards[s] = storage + (size_t) s * batch;
+                for (int e = 0; e < nerrs; e++)
+                        missing |= s == src_err_list[e];
+                if (missing || buffs[s] == NULL)
+                        continue;
+                for (int slot = 0; slot < 4; slot++)
+                        memcpy(shards[s] + (size_t) slot * SIMD_ITERATION_SIZE,
+                               buffs[s] + full + (size_t) slot * slot_bytes, slot_bytes);
+        }
+        for (int e = 0; e < nerrs; e++)
+                outputs[e] = storage + (size_t) (11 + e) * batch;
+        memcpy(errors, src_err_list, (size_t) nerrs);
+        ring_8_3_decode_full((int) batch, m, k, (int) batch, shards, errors, nerrs, outputs);
+        for (int e = 0; e < nerrs; e++)
+                for (int slot = 0; slot < 4; slot++)
+                        memcpy(temp_buffs[e] + full + (size_t) slot * slot_bytes,
+                               outputs[e] + (size_t) slot * SIMD_ITERATION_SIZE, slot_bytes);
+        free(storage);
+}
+
+void
 ring_8_3_encode_data(int len, int k, int rows, int node_size, unsigned char **data,
                      unsigned char **coding)
 {
+        if (node_size < 0 || node_size % 4 != 0)
+                abort();
+        if (node_size == 0)
+                return;
         const unsigned char *d0 = data[0];
         const unsigned char *d1 = data[1];
         const unsigned char *d2 = data[2];
@@ -16653,7 +16705,32 @@ ring_8_3_encode_data(int len, int k, int rows, int node_size, unsigned char **da
                 offset += RING_8_3_SIMD_BATCH_BYTES;
         }
 
-        /* One batch holds four vectors of the target SIMD load width. */
+        /* A short tail has four compact coefficient slots. Expand each slot
+         * into a zero-padded vector, reuse the full kernel, then compact the
+         * result. Do not read or write beyond the caller's shard length. */
+        if (offset < (size_t) node_size) {
+                const size_t batch = RING_8_3_SIMD_BATCH_BYTES;
+                const size_t slot_bytes = ((size_t) node_size - offset) / 4;
+                unsigned char *storage = calloc(11, batch);
+                unsigned char *tail_data[8], *tail_coding[3];
+                if (storage == NULL)
+                        abort();
+                for (int s = 0; s < 8; s++) {
+                        tail_data[s] = storage + (size_t) s * batch;
+                        for (int slot = 0; slot < 4; slot++)
+                                memcpy(tail_data[s] + (size_t) slot * SIMD_ITERATION_SIZE,
+                                       data[s] + offset + (size_t) slot * slot_bytes, slot_bytes);
+                }
+                for (int s = 0; s < 3; s++)
+                        tail_coding[s] = storage + (size_t) (8 + s) * batch;
+                ring_8_3_encode_data((int) batch, k, rows, (int) batch, tail_data, tail_coding);
+                for (int s = 0; s < 3; s++)
+                        for (int slot = 0; slot < 4; slot++)
+                                memcpy(coding[s] + offset + (size_t) slot * slot_bytes,
+                                       tail_coding[s] + (size_t) slot * SIMD_ITERATION_SIZE,
+                                       slot_bytes);
+                free(storage);
+        }
 }
 
 #undef RING_XOR_12

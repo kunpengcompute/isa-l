@@ -149,6 +149,7 @@ other_src    += erasure_code/ec_base.h \
 		include/reg_sizes.asm
 
 check_tests  += erasure_code/gf_vect_mul_test \
+		erasure_code/ring_test \
 		erasure_code/erasure_code_test \
 		erasure_code/gf_inverse_test \
 		erasure_code/erasure_code_update_test

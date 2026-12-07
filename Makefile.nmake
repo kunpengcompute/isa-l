@@ -281,6 +281,7 @@ $(ex): $(@B).obj
 # Check tests
 checks = \
 	gf_vect_mul_test.exe \
+	ring_test.exe \
 	erasure_code_test.exe \
 	gf_inverse_test.exe \
 	erasure_code_update_test.exe \
