@@ -14,7 +14,7 @@
 - 直接拉取优化分支源码。
 
 ```bash
-git clone -b dev-isal-2.31-for-arm https://gitcode.com/boostkit/isa-l.git
+git clone -b dev-isal_2.31_for_arm https://gitcode.com/boostkit/isa-l.git
 ```
 
 - 或者从GitHub下载源码后合入优化补丁：
@@ -57,6 +57,12 @@ make install
 | ---------- | -------- |
 | 鲲鹏920新型号处理器 | `CFLAGS="-g -O3 -march=armv8.2-a+sha3"` |
 | 鲲鹏950处理器 | `CFLAGS="-g -O3 -march=armv9-a+sve2"` |
+
+### 安全编译免责声明
+
+本项目相关代码由华为开发并贡献至上游开源社区仓库。项目使用的编译脚本由开源社区提供和维护，非华为开发或维护。编译脚本的实现逻辑、编译规则及后续更新维护由开源社区负责。
+
+用户在代码编译构建时，推荐启用安全编译选项（如栈保护、ASLR、RELRO、NX等）进行构建，以规避缓冲区溢出、代码注入等安全风险。默认构建脚本仅用于基础验证，不保证满足所有场景的安全合规要求。
 
 ## 修订记录
 
